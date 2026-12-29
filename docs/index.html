@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle de Torta de Filtro</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header class="app-hero">
+        <div class="app-hero-inner">
+            <div class="hero-top">
+                <div class="hero-brand">
+                    <div class="hero-logo hero-logo-btn" id="logo-atualizar" role="button" tabindex="0" title="Clique para atualizar os dados"><img src="img/logo-santa-adelia-branco.png" alt="Usina Santa Adélia"></div>
+                    <div>
+                        <h1 class="hero-title">Controle de Torta de Filtro</h1>
+                        <p class="hero-subtitle">Usina Santa Adélia · SAJB · Safra 2026 (01/04/2026 a 31/03/2027)</p>
+                    </div>
+                </div>
+                <div class="status-pill">
+                    <span><i class="fa-regular fa-calendar"></i> <span id="st-hoje">--</span></span>
+                    <span class="sep">·</span>
+                    <span>Atualizado <strong id="st-atualizado">--:--</strong></span>
+                    <span class="sep">·</span>
+                    <span><span class="dot-online" id="st-dot"></span> Próxima <strong id="st-proxima">--:--</strong></span>
+                </div>
+            </div>
+            <nav class="tabs" id="tabs">
+                <button class="tab-item active" data-tab="dashboard"><i class="fa-solid fa-chart-column"></i> Dashboard</button>
+                <button class="tab-item" data-tab="tabela"><i class="fa-solid fa-table"></i> Tabela</button>
+                <button class="tab-item" data-tab="consulta"><i class="fa-solid fa-magnifying-glass"></i> Consulta</button>
+            </nav>
+        </div>
+    </header>
+
+    <main class="app-container">
+        <section class="content-panel">
+            <!-- Barra de ferramentas (compartilhada pelas duas abas) -->
+            <div class="toolbar" id="toolbar">
+                <div class="toolbar-left">
+                    <span class="toolbar-label">Filtros:</span>
+                    <button class="filter-pill" id="pill-periodo" data-filter="periodo">
+                        <i class="fa-regular fa-calendar"></i> <span class="pill-text">Período</span> <i class="fa-solid fa-caret-down"></i>
+                    </button>
+                    <div id="pills"></div>
+                </div>
+                <div class="toolbar-right">
+                    <div class="search-box">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="busca" placeholder="Buscar caminhão, pesagem, ordem...">
+                    </div>
+                    <button class="btn-outline" id="btn-limpar"><i class="fa-solid fa-filter-circle-xmark"></i> Limpar filtros</button>
+                    <button class="btn-outline" id="btn-print"><i class="fa-solid fa-camera"></i> PrtSc</button>
+                    <button class="btn-primary" id="btn-excel"><i class="fa-solid fa-file-excel"></i> Exportar Excel</button>
+                </div>
+            </div>
+
+            <div id="msg" class="msg hidden"></div>
+
+            <!-- ABA DASHBOARD -->
+            <div class="tab-content" id="tab-dashboard">
+                <div class="capture-area" id="cap-dashboard">
+                    <div class="kpi-row">
+                        <div class="kpi-card">
+                            <span class="kpi-label">Peso líquido total</span>
+                            <span class="kpi-value" id="kpi-peso">--</span>
+                            <span class="kpi-sub" id="kpi-peso-sub">toneladas</span>
+                        </div>
+                        <div class="kpi-card">
+                            <span class="kpi-label">Viagens</span>
+                            <span class="kpi-value" id="kpi-viagens">--</span>
+                            <span class="kpi-sub" id="kpi-viagens-sub">pesagens</span>
+                        </div>
+                        <div class="kpi-card">
+                            <span class="kpi-label">Média por viagem</span>
+                            <span class="kpi-value" id="kpi-media">--</span>
+                            <span class="kpi-sub">toneladas / viagem</span>
+                        </div>
+                        <div class="kpi-card">
+                            <span class="kpi-label">Média diária</span>
+                            <span class="kpi-value" id="kpi-media-dia">--</span>
+                            <span class="kpi-sub" id="kpi-media-dia-sub">t / dia com movimento</span>
+                        </div>
+                        <div class="kpi-card">
+                            <span class="kpi-label">Caminhões</span>
+                            <span class="kpi-value" id="kpi-caminhoes">--</span>
+                            <span class="kpi-sub">distintos no período</span>
+                        </div>
+                        <div class="kpi-card kpi-hoje">
+                            <span class="kpi-label">Hoje</span>
+                            <span class="kpi-value" id="kpi-hoje">--</span>
+                            <span class="kpi-sub" id="kpi-hoje-sub">t · 0 viagens</span>
+                        </div>
+                    </div>
+
+                    <div class="card chart-card">
+                        <div class="card-head">
+                            <div>
+                                <h2 class="section-title">Peso líquido por período (t)</h2>
+                                <span class="card-sub" id="sub-evolucao">Por data de movimento</span>
+                            </div>
+                            <div class="seg" id="seg-grao">
+                                <button data-grao="auto" class="active">Auto</button>
+                                <button data-grao="hora">Hora</button>
+                                <button data-grao="dia">Dia</button>
+                                <button data-grao="semana">Semana</button>
+                                <button data-grao="mes">Mês</button>
+                            </div>
+                        </div>
+                        <div class="chart-box chart-tall"><canvas id="ch-evolucao"></canvas></div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-head">
+                            <div>
+                                <h2 class="section-title">Saldo das Ordens de Carregamento</h2>
+                                <span class="card-sub">Saldo atual no PIMS, em viagens (pesagens) · ordens que aparecem nos filtros</span>
+                            </div>
+                            <div class="seg" id="seg-ordens">
+                                <button data-st="A" class="active">Abertas</button>
+                                <button data-st="">Todas</button>
+                            </div>
+                        </div>
+                        <div class="table-wrap">
+                            <table class="data-table" id="tb-ordens">
+                                <thead>
+                                    <tr>
+                                        <th>Ordem Carreg.</th><th>Status</th><th>Abertura</th><th>Produto</th>
+                                        <th>Origem</th><th>Destino</th>
+                                        <th class="num">Liberadas</th><th class="num">Realizadas</th><th class="num">Saldo (viagens)</th>
+                                        <th>Consumo</th><th class="num" title="Saldo × média de peso líquido por viagem da ordem no período">Saldo estimado (t)</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="grid-3">
+                        <div class="card chart-card">
+                            <div class="card-head"><h2 class="section-title">Por produto (t)</h2></div>
+                            <div class="chart-box" id="box-produto"><canvas id="ch-produto"></canvas></div>
+                        </div>
+                        <div class="card chart-card">
+                            <div class="card-head"><h2 class="section-title">Por destino (t)</h2><span class="card-sub">Top 10</span></div>
+                            <div class="chart-box" id="box-destino"><canvas id="ch-destino"></canvas></div>
+                        </div>
+                        <div class="card chart-card">
+                            <div class="card-head"><h2 class="section-title">Por caminhão (t)</h2><span class="card-sub">Top 10</span></div>
+                            <div class="chart-box" id="box-caminhao"><canvas id="ch-caminhao"></canvas></div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-head">
+                            <h2 class="section-title">Últimas pesagens</h2>
+                            <button class="btn-link" id="ver-tabela">Ver tabela completa <i class="fa-solid fa-arrow-right"></i></button>
+                        </div>
+                        <div class="table-wrap">
+                            <table class="data-table" id="tb-ultimas">
+                                <thead>
+                                    <tr>
+                                        <th>Nº Pesagem</th><th>Ordem Carreg.</th><th class="num">Saldo Ordem</th><th>Saída</th><th>Caminhão</th><th>Produto</th>
+                                        <th>Origem</th><th>Destino</th><th class="num">Peso Líq. (kg)</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ABA TABELA -->
+            <div class="tab-content hidden" id="tab-tabela">
+                <div class="capture-area" id="cap-tabela">
+                    <div class="table-head-bar">
+                        <h2 class="section-title">Pesagens de Torta de Filtro</h2>
+                        <span class="counter" id="tb-contador">0 registros</span>
+                    </div>
+                    <div class="table-wrap table-main">
+                        <table class="data-table" id="tb-main">
+                            <thead><tr></tr></thead>
+                            <tbody></tbody>
+                            <tfoot><tr></tr></tfoot>
+                        </table>
+                    </div>
+                </div>
+                <div class="pager">
+                    <span id="pg-info"></span>
+                    <div class="pager-btns">
+                        <select id="pg-size">
+                            <option value="50">50 / página</option>
+                            <option value="100" selected>100 / página</option>
+                            <option value="250">250 / página</option>
+                            <option value="0">Todos</option>
+                        </select>
+                        <button class="btn-outline btn-sm" id="pg-prev"><i class="fa-solid fa-chevron-left"></i></button>
+                        <button class="btn-outline btn-sm" id="pg-next"><i class="fa-solid fa-chevron-right"></i></button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ABA CONSULTA -->
+            <div class="tab-content hidden" id="tab-consulta">
+                <div class="consulta-busca">
+                    <div>
+                        <h2 class="section-title">Consulta de Ordens de Carregamento por fazenda</h2>
+                        <span class="card-sub">Somente 981064 - TORTA COMPOSTA - PATIO e 981065 - TORTA BICA FILTRO PRENSA/ROTATIVO</span>
+                    </div>
+                    <form id="form-consulta" class="consulta-form" autocomplete="off">
+                        <div class="search-box">
+                            <i class="fa-solid fa-tractor"></i>
+                            <input type="text" id="cs-fazenda" list="dl-fazendas" placeholder="Código da fazenda (ex.: 10105)" inputmode="numeric">
+                            <datalist id="dl-fazendas"></datalist>
+                        </div>
+                        <select id="cs-status" class="select-std">
+                            <option value="">Todas as ordens</option>
+                            <option value="A">Somente abertas</option>
+                        </select>
+                        <button class="btn-primary" type="submit"><i class="fa-solid fa-magnifying-glass"></i> Consultar</button>
+                        <button class="btn-outline" type="button" id="cs-print"><i class="fa-solid fa-camera"></i> PrtSc</button>
+                        <button class="btn-outline" type="button" id="cs-excel"><i class="fa-solid fa-file-excel"></i> Exportar Excel</button>
+                    </form>
+                </div>
+                <div class="capture-area" id="cap-consulta">
+                    <div id="cs-resultado">
+                        <div class="cs-vazio">
+                            <i class="fa-solid fa-tractor"></i>
+                            <p>Digite o código da fazenda e clique em <strong>Consultar</strong> para ver as Ordens de Carregamento, o saldo e as pesagens.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Caixa suspensa de filtro (estilo Excel) -->
+    <div class="dropdown hidden" id="dropdown"></div>
+
+    <div class="loading hidden" id="loading"><div class="spinner"></div><span>Carregando dados...</span></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+    <script src="config.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>

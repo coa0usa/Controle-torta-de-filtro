@@ -1,0 +1,9 @@
+# Repositório público (GitHub Pages): só a pasta docs/ é enviada.
+# Código, consultas e credenciais ficam apenas neste PC.
+/*
+!/.gitignore
+!/docs/
+
+# nunca publicar (proteção extra)
+.env
+node_modules/
